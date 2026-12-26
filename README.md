@@ -32,7 +32,7 @@ Claude Code / Codex 直连 · 模型路由 · 请求头对齐官方桌面端 5.1
 WorkBuddy2API 是一个自托管网关：把你的多个 WorkBuddy 账号接成一个 OpenAI 兼容的 API，自动挑选可用账号、处理限流与换号，并每天替你完成签到和成长任务。现有的 SDK、聊天应用、编程工具填上地址和密钥就能用。
 
 > [!WARNING]
-> **i686 移植版暂不支持 Qoder 和 Docker**：Qoder 自动初始化设备身份依赖官方 x64 / ARM64 组件，386 上不可用，需要 Qoder 请用 64 位版本或手动导入官方设备身份；Docker 没有 386 镜像，i686 机器请用 [Linux 一键安装（systemd）](docs/deployment.md#linux-一键安装systemd) 或直接运行二进制。
+> **i686 移植版暂不支持 Qoder 自动设备身份**：Qoder 自动初始化设备身份依赖官方 x64 / ARM64 组件，386 上不可用，需要 Qoder 请用 64 位版本或手动导入官方设备身份；Docker 已提供 `linux/386` 镜像。
 
 ## 和原版比多了什么
 
@@ -109,7 +109,7 @@ GitHub 上叫 workbuddy2api-panel 的仓库有好几个。本仓库是在原版 
 
 ## 快速开始
 
-**1. 启动**（Docker，Linux x64 / ARM64；i686 不支持 Docker，请用[一键安装脚本（systemd）](docs/deployment.md#linux-一键安装systemd)或直接运行二进制）
+**1. 启动**（Docker，Linux x64 / ARM64 / i686）
 
 ```bash
 mkdir -p workbuddy2api/auths workbuddy2api/data && cd workbuddy2api
@@ -237,7 +237,7 @@ flowchart LR
 
 | 文档 | 内容 |
 |---|---|
-| [部署与运维](docs/deployment.md) | Docker（x64 / ARM64）、Compose、Linux 一键安装（systemd）、二进制、源码构建；添加账号、升级、备份、优雅停机、工具脚本 |
+| [部署与运维](docs/deployment.md) | Docker（x64 / ARM64 / i686）、Compose、Linux 一键安装（systemd）、二进制、源码构建；添加账号、升级、备份、优雅停机、工具脚本 |
 | [配置](docs/configuration.md) | 全部配置项与默认值、上游超时、环境变量、热生效规则 |
 | [网关与选号](docs/gateway.md) | 选号策略、跨域负载均衡、会话粘性、错误处置、提示词与内容审核、工具调用还原 |
 | [按号代理与代理池](docs/proxy.md) | 代理池分组、批量导入、分配与上限、代理不通与到期、出口 IP、只许走号的代理、风控波按出口分开算 |

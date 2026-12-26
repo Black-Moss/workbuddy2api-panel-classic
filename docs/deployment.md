@@ -17,7 +17,7 @@
 
 | 方式 | 适合 | 需要 |
 |---|---|---|
-| Docker 镜像 | 服务器、NAS，免克隆免构建 | Docker；支持 `linux/amd64`、`linux/arm64` |
+| Docker 镜像 | 服务器、NAS，免克隆免构建 | Docker；支持 `linux/amd64`、`linux/arm64`、`linux/386` |
 | Docker Compose | 想改源码再部署、或习惯 compose 管理 | Docker + Compose，需要克隆仓库 |
 | Linux 一键安装（systemd） | Linux 服务器常驻运行、不想装 Docker | `curl`、`tar`、`sha256sum`、`systemd`（`linux/amd64` / `linux/arm64` / `linux/386`） |
 | 单文件二进制 | Windows / macOS / Linux，不想装 Docker | 无；面板前端已打进二进制 |
@@ -48,13 +48,13 @@ docker run -d --name workbuddy2api --restart unless-stopped \
 
 镜像标签：`latest`（同 `main`）跟随 `main` 分支最近的正式构建；每个正式版本有 `x.y.z`、`x.y`、`x` 三个标签（如 `1.0.0`、`1.0`、`1`），想固定版本或只跟随某个主版本就用它们；正式构建另有一个 `sha-xxxxxxx` 标签。预发布镜像只使用完整候选版本号，例如 `1.14.0-rc.1`。各版本的变更见[更新日志](CHANGELOG.md)。
 
-镜像同时发布 `linux/amd64` 与 `linux/arm64` 两种架构。WorkBuddy、Trae 以及导入设备身份的 Qoder 账号均为纯静态 Go 程序运行；当前多架构 `Dockerfile` 已实测通过 `linux/amd64` 完整构建、服务启动 `/readyz` 及容器内直连／`proxychains4`（国内／国际）Qoder 自动 UMID，并已验证 `linux/arm64` Go 交叉编译阶段（`EM_AARCH64` + 双架构缓存共享）及 Alpine 3.20 `aarch64` 运行依赖包与 `gcompat` ABI 符号对称性。Qoder **自动 UMID 初始化**在 Alpine 3.20 `linux/arm64` 实际运行及原生 ARM64 物理机上**尚未实测（未确认）**，若遇不兼容可改为导入官方设备身份，详见[Qoder 设备身份](qoder-device-identity.md)。
+镜像同时发布 `linux/amd64`、`linux/arm64` 与 `linux/386` 三种架构。WorkBuddy、Trae 以及导入设备身份的 Qoder 账号均为纯静态 Go 程序运行；`linux/386` 由同一 `Dockerfile` 交叉编译，可供 i686 设备部署。当前多架构 `Dockerfile` 已实测通过 `linux/amd64` 完整构建、服务启动 `/readyz` 及容器内直连／`proxychains4`（国内／国际）Qoder 自动 UMID，并已验证 `linux/arm64` Go 交叉编译阶段（`EM_AARCH64` + 多架构缓存共享）及 Alpine 3.20 `aarch64` 运行依赖包与 `gcompat` ABI 符号对称性。Qoder **自动 UMID 初始化**在 `linux/386` 上不可用，在 Alpine 3.20 `linux/arm64` 实际运行及原生 ARM64 物理机上也**尚未实测（未确认）**，若遇不兼容可改为导入官方设备身份，详见[Qoder 设备身份](qoder-device-identity.md)。
 
 ## Docker Compose
 
 ```bash
 git clone https://github.com/Black-Moss/workbuddy2api-panel-i686.git
-cd workbuddy2api-panel
+cd workbuddy2api-panel-i686
 
 # compose 挂载的是 config.json 这个文件，宿主机上必须先有它，
 # 否则 Docker 会把挂载点建成目录，容器起不来

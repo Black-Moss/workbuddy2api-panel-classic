@@ -21,7 +21,7 @@ RUN mkdir -p /out \
  && cp login.sh signin.sh credit.sh /out/ \
  && sed -i 's/\r$//' /out/login.sh /out/signin.sh /out/credit.sh \
  && chmod 755 /out/login.sh /out/signin.sh /out/credit.sh
-# TARGETOS / TARGETARCH 放在公共拷贝之后，让双架构共享前面的依赖与源码缓存层
+# TARGETOS / TARGETARCH 放在公共拷贝之后，让多架构共享前面的依赖与源码缓存层
 ARG TARGETOS
 ARG TARGETARCH
 # 一次编译全部二进制（工具进镜像，容器内可直接跑脚本）。全部纯 Go 原生交叉编译、-trimpath -s -w。

@@ -11,7 +11,7 @@
 | Linux x64 | `e30b307eaae12680d2f4e220d4d34b0ea4f70355a624d6d55ee916e03f7d7478` | Alpine 3.20 镜像（`gcompat` + `libstdc++` + `proxychains4`）直连与代理双地区（国内／国际）均已实测返回有效 UMID |
 | Linux ARM64 | `2df9d2c5aa44cb6c45ad27f493bf3dca2aaf1e067fa0ad6e88c6cad0153329fe` | QEMU 用户态 + glibc 双地区已实测 `ec=200`；Dockerfile `linux/arm64` Go 交叉编译（`EM_AARCH64`）、Alpine 3.20 `aarch64` 8 个运行依赖包及 `gcompat`+`musl` 符号表均已核验与 x64 对称；Alpine 3.20 ARM64 实际运行及原生 ARM64 物理机尚未实测（未确认） |
 
-自动初始化目前限 Linux x64／ARM64。其他系统继续导入官方设备身份；不生成替代硬件值。独立二进制部署需有 glibc 及 `libstdc++`；Alpine 需另装 `gcompat libstdc++`。需要经代理初始化或刷新时，还需 `proxychains-ng` 提供的 `proxychains4`。多架构 Docker 镜像（`linux/amd64`、`linux/arm64`）已内置上述依赖，其中 `linux/amd64` 已完整构建并实测服务 `/readyz` 与双地区直连／`proxychains4` helper，`linux/arm64` 已验证 Go 交叉编译阶段、Alpine 3.20 `aarch64` 依赖包及 `gcompat` ABI 对称性，但 Alpine 3.20 ARM64 容器内实际运行官方 helper 及原生 ARM64 硬件尚未实测（未确认），若遇不兼容可改为导入官方设备身份。
+自动初始化目前限 Linux x64／ARM64，`linux/386` 不支持。其他系统继续导入官方设备身份；不生成替代硬件值。独立二进制部署需有 glibc 及 `libstdc++`；Alpine 需另装 `gcompat libstdc++`。需要经代理初始化或刷新时，还需 `proxychains-ng` 提供的 `proxychains4`。多架构 Docker 镜像（`linux/amd64`、`linux/arm64`、`linux/386`）已内置上述依赖，其中 `linux/amd64` 已完整构建并实测服务 `/readyz` 与双地区直连／`proxychains4` helper，`linux/arm64` 已验证 Go 交叉编译阶段、Alpine 3.20 `aarch64` 依赖包及 `gcompat` ABI 对称性，但 Alpine 3.20 ARM64 容器内实际运行官方 helper 及原生 ARM64 硬件尚未实测（未确认），若遇不兼容可改为导入官方设备身份。
 
 ## 生命周期与保存位置
 
