@@ -187,7 +187,7 @@ func unsupportedReason(goos, goarch, goarm string, exeErr error) string {
 		return "Windows 不支持原地重启，请手动升级"
 	case goos != "linux":
 		return fmt.Sprintf("Release 里没有 %s/%s 的安装包，请手动升级", goos, goarch)
-	case goarch != "386" && !(goarch == "arm" && (goarm == "6" || goarm == "7")):
+	case goarch != "386" && (goarch != "arm" || (goarm != "6" && goarm != "7")):
 		return fmt.Sprintf("Release 里没有 %s/%s 的安装包，请手动升级", goos, platformArch(goarch, goarm))
 	case exeErr != nil:
 		return fmt.Sprintf("找不到当前程序的路径（%v），请手动升级", exeErr)
