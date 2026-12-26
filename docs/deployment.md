@@ -131,7 +131,7 @@ tar xzf wb2api-panel-linux-386.tar.gz
 # 浏览器打开 http://127.0.0.1:7863/panel/
 ```
 
-想固定版本，到 [Releases](https://github.com/Black-Moss/workbuddy2api-panel-classic/releases) 下载带版本号的包（如 `wb2api-panel-v1.18.0-linux-386.tar.gz`），每个版本的变更写在它的 Release 说明里。其他平台请从源码构建。
+想固定版本，到 [Releases](https://github.com/Black-Moss/workbuddy2api-panel-classic/releases) 下载带版本号的包（如 `wb2api-panel-v1.16.2-beta.6-classic.1-linux-386.tar.gz`），每个版本的变更写在它的 Release 说明里。其他平台请从源码构建。
 
 每个包里是 `wb2api`、`config.example.json`、`README.md` 和许可证 `LICENSE`、`NOTICE`；同一个 Release 里的 `checksums.txt` 可用 `sha256sum -c --ignore-missing checksums.txt` 校验。
 

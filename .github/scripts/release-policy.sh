@@ -9,7 +9,8 @@ version=$1
 versioned=false
 rolling=false
 prerelease=false
-if [[ "$version" == *-* ]]; then prerelease=true; fi
+base="${version%-classic.*}"
+if [[ "$base" == *-* ]]; then prerelease=true; fi
 
 if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]]; then
   git fetch --quiet --force --prune origin '+refs/heads/main:refs/remotes/origin/main' '+refs/tags/*:refs/tags/*'
@@ -17,7 +18,7 @@ if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]]; then
   if git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/main; then
     tagged=$(git rev-parse -q --verify "refs/tags/v${version}^{commit}" || true)
     if [[ -z "$tagged" || "$tagged" == "$GITHUB_SHA" ]]; then versioned=true; fi
-    if [[ "$prerelease" == false ]]; then
+    if [[ "$prerelease" == false || "$version" =~ -classic\.[0-9]+$ ]]; then
       latest=$(git rev-parse -q --verify 'refs/tags/latest^{commit}' || true)
       tip=$(git rev-parse refs/remotes/origin/main)
       # 排队期间 main 可以先进入 RC；正常正式构建仍可推进滚动版本。

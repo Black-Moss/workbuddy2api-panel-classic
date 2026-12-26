@@ -37,9 +37,12 @@ test('版本发布、滚动标签、只读事件和重跑使用同一策略', (t
       env: { ...process.env, GITHUB_OUTPUT: output, GITHUB_EVENT_NAME: event, GITHUB_REF: branch, GITHUB_SHA: sha, GITHUB_RUN_ATTEMPT: attempt },
     })
     const result = Object.fromEntries(readFileSync(output, 'utf8').trim().split('\n').map((line) => line.split('=')))
-    assert.deepEqual(result, { versioned: String(expected[0]), rolling: String(expected[1]), prerelease: String(version.includes('-')) }, [version, event, branch, attempt].join(' '))
+    const prerelease = version.replace(/-classic\.\d+$/, '').includes('-')
+    assert.deepEqual(result, { versioned: String(expected[0]), rolling: String(expected[1]), prerelease: String(prerelease) }, [version, event, branch, attempt].join(' '))
   }
   check('1.14.0', first, [true, true])
+  check('1.14.0-classic.1', first, [true, true])
+  check('1.14.0-beta.6-classic.1', second, [true, true])
   for (const v of ['1.14.0-alpha.1', '1.14.0-beta.2', '1.14.0-rc.1']) check(v, second, [true, false])
   for (const event of ['pull_request', 'workflow_dispatch']) {
     for (const v of ['1.14.0', '1.14.0-rc.1']) check(v, third, [false, false], event)
