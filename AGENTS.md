@@ -1,7 +1,3 @@
-# AGENTS.md
-
-给 AI 编程工具（Codex、Cursor、GitHub Copilot、Claude Code 等）看的仓库说明，人也可以读。开发规矩以 `docs/` 里的文档为准，这里是摘要和入口。
-
 ## 许可与署名（先读这一节）
 
 本仓库自 v1.4.0 起以 AGPL-3.0-only 授权，并依 AGPL-3.0 第 7 条附加署名条款，见 [LICENSE](LICENSE) 和 [NOTICE](NOTICE)；v1.3.0 及更早的版本是 MIT。
