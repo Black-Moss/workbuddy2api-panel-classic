@@ -5,12 +5,13 @@
 // 许可与出处声明：「版本信息」窗口（AGPL-3.0 第 5 条 d 款的适当法律声明）和浏览器控制台共用。
 // 条款原文在仓库的 LICENSE、NOTICE。
 
-export const REPO_URL = 'https://github.com/yreidev/workbuddy2api-panel'
+export const REPO_URL = 'https://github.com/Black-Moss/workbuddy2api-panel-i686'
 export const LICENSE_URL = REPO_URL + '/blob/main/LICENSE'
 export const NOTICE_URL = REPO_URL + '/blob/main/NOTICE'
 export const UPSTREAMS = [
   { name: 'Sliverkiss/workbuddy2api', url: 'https://github.com/Sliverkiss' },
   { name: 'linguo2625469/workbuddy2api-panel', url: 'https://github.com/linguo2625469/workbuddy2api-panel' },
+  { name: 'yreidev/workbuddy2api-panel', url: 'https://github.com/yreidev/workbuddy2api-panel' },
 ]
 
 /** 控制台里打印的几行：项目、许可、署名要求、上游、无担保 */

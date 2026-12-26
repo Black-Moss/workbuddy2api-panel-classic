@@ -4,14 +4,14 @@
 
 # WorkBuddy2API Panel i686
 
-**yreidev/workbuddy2api-panel的i686移植版**
+**[yreidev/workbuddy2api-panel](https://github.com/yreidev/workbuddy2api-panel) 的 i686 移植版**
 
 Claude Code / Codex 直连 · 模型路由 · 请求头对齐官方桌面端 5.13.2 / 5.13.4 · 主备入口与 HTTPDNS 自动切换 · 国内 / 国际双域合池 · 企业号用上 Claude · 积分任务全自动 · 面板一键更新
 
 [![构建](https://img.shields.io/github/actions/workflow/status/Black-Moss/workbuddy2api-panel-i686/main-release.yml?branch=main&style=flat-square&label=build)](https://github.com/Black-Moss/workbuddy2api-panel-i686/actions/workflows/main-release.yml)
 [![版本](https://img.shields.io/github/v/release/Black-Moss/workbuddy2api-panel-i686?style=flat-square&label=release)](https://github.com/Black-Moss/workbuddy2api-panel-i686/releases/latest)
 [![测试覆盖率](https://img.shields.io/badge/coverage-98.8%25-brightgreen?style=flat-square)](docs/deployment.md#从源码构建)
-[![Docker 镜像](https://img.shields.io/badge/ghcr.io-latest-2496ED?style=flat-square&logo=docker&logoColor=white)](https://github.com/Black-Moss/workbuddy2api-panel-i686/pkgs/container/workbuddy2api-panel)
+[![Docker 镜像](https://img.shields.io/badge/ghcr.io-latest-2496ED?style=flat-square&logo=docker&logoColor=white)](https://github.com/Black-Moss/workbuddy2api-panel-i686/pkgs/container/workbuddy2api-panel-i686)
 [![下载最新构建](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-%E6%9C%80%E6%96%B0%E6%9E%84%E5%BB%BA-0DBD8B?style=flat-square&logo=github)](https://github.com/Black-Moss/workbuddy2api-panel-i686/releases/tag/latest)
 [![Go](https://img.shields.io/badge/Go-1.26+-00ADD8?style=flat-square&logo=go&logoColor=white)](go.mod)
 [![OpenAI 兼容](https://img.shields.io/badge/API-OpenAI%20%E5%85%BC%E5%AE%B9-412991?style=flat-square)](docs/api.md)
@@ -117,7 +117,7 @@ mkdir -p workbuddy2api/auths workbuddy2api/data && cd workbuddy2api
 docker run -d --name workbuddy2api --restart unless-stopped \
   --user "$(id -u):$(id -g)" -p 7863:7863 -e TZ=Asia/Shanghai \
   -v "$PWD/auths:/app/auths" -v "$PWD/data:/app/data" \
-  ghcr.io/Black-Moss/workbuddy2api-panel-i686:latest
+  ghcr.io/black-moss/workbuddy2api-panel-i686:latest
 ```
 
 首次启动会生成 `data/config.json`，`api_key` 是随机值，用 `grep api_key data/config.json` 查看。
