@@ -8,31 +8,24 @@
 
 条目按「新增 / 变更 / 弃用 / 移除 / 修复 / 安全」分组。面板的更新提醒读的就是这份文件，发版规则见[发版与版本号](releasing.md)。
 
-## [1.17.2] - 2026-12-27
+## [1.16.2-beta.6] - 2026-12-26
+
+预发布测试版，在 `1.16.2-beta.3` 的基础上新增全局弹窗公告与公告中心、外部设备令牌按号目录热读与鉴权推送 API、并发 401 短窗合并与入池节拍优化，并保持轻量 Alpine 3.20 双架构镜像（不含任何闭源组件）。向下兼容 `1.16.1` 与此前 `1.16.2-beta.*`，升级后不用改配置，原有账号凭证、密钥与日志数据原样保留。Docker 镜像仅推送完整版本标签 `1.16.2-beta.6`（`linux/amd64` 与 `linux/arm64`），固定下载链接与 `latest` 仍指向 `1.16.1`；面板更新通道为 `prerelease` 时可检测并一键更新本版本。
+
+### 新增
+
+- 管理面板新增**全局弹窗公告与公告中心**（对应热生效配置 `panel.announcements`，默认开启）：网关启动后立即并每 15 分钟从仓库 `docs/announcements.json` 按 ETag 增量同步（主源 GitHub Raw 异常时自动回退 jsDelivr 镜像），不向远端发送本机版本或账号数据，版本与更新通道定向筛选全部在本地完成；支持普通与强提醒两类弹窗、顶部公告中心入口与命令面板检索、零外部依赖的安全 Markdown 渲染与白名单跳转按钮，详见[管理面板](panel.md#全局公告)、[配置](configuration.md#管理面板)与[安全与合规](security.md)。
+- 外部设备令牌（`X-Device-Token`）新增中立的**面板鉴权推送 API**（`PUT/DELETE /panel/api/device_token`、`PUT/DELETE /panel/api/accounts/{uid}/device_token`）与脱敏状态接口（`GET /panel/api/device_token`、`POST /panel/api/device_token/refresh`）：推送令牌仅驻留进程内存、绝不落盘或回显原文，支持可选 0～86400 秒 TTL、删号自动清理及添加账号弹窗状态展示；同步将 `upstream.device_token_file` 升级为 5 秒热读、4KB 上限并支持按号目录 `<dir>/<uid>.txt` 严格隔离读取，详见[配置](configuration.md#上游)与[管理面板](panel.md#面板接口)。
+- 新增热生效开关 `schedule.checkin_on_add`（默认 `false`）：面板添加或导入账号后默认不再立即紧接着触发每日签到，交由定时签到错峰执行；批量导入多账号时增加账号间随机节拍与请求取消跳过出站保护，详见[配置](configuration.md#定时任务)。
 
 ### 变更
 
-- 项目更名为 `workbuddy2api-panel-classic`（Classic 经典兼容版），负责把 wb2api 移植到各种旧版本设备中。
-- GitHub Release、GHCR 镜像、安装脚本、自更新、面板与文档链接统一切换到新仓库地址。
-
-## [1.17.1] - 2026-12-27
-
-### 新增
-
-- Docker 镜像新增 `linux/386` 架构，i686 设备可直接使用 GHCR 镜像部署；Qoder 自动设备身份在 386 上仍不可用。
-
-## [1.17.0] - 2026-12-27
-
-经典版首个正式版，新增 Linux 386 预编译包与一键安装支持，并把下载、更新检查、Docker 镜像和面板链接统一到本仓库。Docker 镜像仍仅支持 `linux/amd64` 与 `linux/arm64`，i686 请使用二进制或 systemd 部署。
-
-### 新增
-
-- Linux 发布矩阵新增 `linux/386`，Release 同时提供 Windows、Linux、macOS 六种平台包。
-- 一键安装脚本支持 `i386`、`i486`、`i586`、`i686` 架构检测。
+- 对话出站请求补齐桌面端 `5.13.2` 协议头（`X-Feature-Module: local-task`、`X-Root-Request-ID`、`X-Auth-Method: bearer`、`X-Userinfo` 及 8 段 W3C `baggage` 尾部 `x-agent-intent=craft`），刷新令牌轮换与 `12153` 告警日志新增 12 位 SHA-256 短指纹（`rt_fp`）便于排查并发重放。
+- 替换 README 顶部为仓库内原创中性 SVG 图标，收敛公开文档表述并在 README 与[安全与合规](security.md)补充权利方通知与下架响应通道。
 
 ### 修复
 
-- 下载、更新检查、面板与 systemd 文档链接统一使用 `Black-Moss/workbuddy2api-panel-classic`，不再从上游仓库获取发布产物。
+- 同一账号 5 秒短窗口内并发收到多条非 `12153` 网关 `401` 时合并仅计一次连败，避免并发请求瞬间打满降权阈值导致健康号误出池（不影响 `12153` 立即禁用逻辑），并消除 `RefreshAfter401` 失败冷却写入的并发微竞态。
 
 ## [1.16.2-beta.3] - 2026-12-26
 
