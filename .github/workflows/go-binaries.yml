@@ -5,7 +5,7 @@ name: go-binaries
 #   - 所有 PR 先检查提交信息和仓库自动化脚本，纯说明和反馈模板走轻量检查。
 #   - commits 按 docs/commits.md 检查这次推送的提交信息；test 跑 gofmt / go vet / golangci-lint / go test。
 #     二进制、Release 和镜像（docker-ghcr.yml）都排在这两项之后，检查没过不发布
-#   - PR        → 测试 + 五平台编译验证（产物仅存 artifact，不发布）
+#   - PR        → 测试 + 六平台编译验证（产物仅存 artifact，不发布）
 #   - push main → 正式版本更新固定的「最新构建」Release，预发布只出带版本号的包；
 #                 这次推送升了版本号（appVersion 对应的 vX.Y.Z 标签还不存在）时，再打标签、建正式 Release
 # 版本号规则见 docs/releasing.md：有使用者看得到的改动就在推送前升版本号、写好 docs/CHANGELOG.md，
@@ -182,6 +182,7 @@ jobs:
           - { goos: windows, goarch: amd64, ext: .zip }
           - { goos: linux, goarch: amd64, ext: .tar.gz }
           - { goos: linux, goarch: arm64, ext: .tar.gz }
+          - { goos: linux, goarch: 386, ext: .tar.gz }
           - { goos: darwin, goarch: amd64, ext: .tar.gz }
           - { goos: darwin, goarch: arm64, ext: .tar.gz }
     steps:
@@ -243,7 +244,7 @@ jobs:
           path: ${{ env.name }}
           retention-days: 7
 
-  # 仅 push main：把五平台包覆盖到固定的「最新构建」Release，与 Docker 的 latest 镜像同步。
+  # 仅 push main：把六平台包覆盖到固定的「最新构建」Release，与 Docker 的 latest 镜像同步。
   # 文件名去掉版本号（wb2api-panel-linux-amd64.tar.gz），releases/download/latest/<文件名> 链接长期不变。
   # 「Latest」标记留给正式版本的 Release，这里不抢。
   rolling:
@@ -300,7 +301,7 @@ jobs:
           fi
 
   # 仅 push main：appVersion 对应的 vX.Y.Z 标签还不存在（这次推送升了版本号）时，打标签并建正式 Release，
-  # 说明取 docs/CHANGELOG.md 里这一版的条目，附五平台包（文件名带版本号）和 checksums。标签已在更早的提交上
+  # 说明取 docs/CHANGELOG.md 里这一版的条目，附六平台包（文件名带版本号）和 checksums。标签已在更早的提交上
   # （版本号没变）就跳过。不受 rolling 的「过时跳过」影响：每个版本都要有自己的 Release。
   # 同一提交的重跑可补齐产物；较早的重新运行不会把 Latest 指到旧版本。
   release:

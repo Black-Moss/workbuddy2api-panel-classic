@@ -8,7 +8,7 @@
 # 保留 LICENSE / NOTICE，创建 auths/、data/、data/qoder-umid/sdk 及 .config 软链。
 set -euo pipefail
 
-REPO="${WB2A_REPO:-yreidev/workbuddy2api-panel}"
+REPO="${WB2A_REPO:-Black-Moss/workbuddy2api-panel-i686}"
 VERSION="latest"
 INSTALL_DIR="/opt/workbuddy2api"
 RUN_USER="wb2api"
@@ -213,7 +213,8 @@ detect_arch() {
   case "$raw" in
     x86_64|amd64) ARCH="amd64" ;;
     aarch64|arm64) ARCH="arm64" ;;
-    *) die "暂不支持的 Linux 架构：${raw}（目前提供 linux/amd64 与 linux/arm64 预编译包）" ;;
+    i386|i486|i586|i686) ARCH="386" ;;
+    *) die "暂不支持的 Linux 架构：${raw}（目前提供 linux/amd64、linux/arm64 与 linux/386 预编译包）" ;;
   esac
 }
 
@@ -257,7 +258,7 @@ render_service() {
 
 [Unit]
 Description=WorkBuddy2API Panel 网关服务
-Documentation=https://github.com/yreidev/workbuddy2api-panel
+Documentation=https://github.com/Black-Moss/workbuddy2api-panel-i686
 After=network-online.target
 Wants=network-online.target
 

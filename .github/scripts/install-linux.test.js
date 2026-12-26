@@ -45,12 +45,16 @@ test('install-linux.sh 语法合法且包含 AGPL-3.0 SPDX 声明头', () => {
 test('dry-run 默认 latest 与指定版本/架构/参数渲染正确', () => {
   const outLatest = runScript(['--dry-run'], { WB2A_ARCH: 'x86_64' })
   assert.match(outLatest, /releases\/download\/latest\/wb2api-panel-linux-amd64\.tar\.gz/)
+  assert.match(outLatest, /https:\/\/github\.com\/Black-Moss\/workbuddy2api-panel-i686\/releases\/download\/latest/)
   assert.match(outLatest, /releases\/download\/latest\/checksums\.txt/)
   assert.match(outLatest, /\/opt\/workbuddy2api\/\.config -> \/opt\/workbuddy2api\/data\/qoder-umid\/sdk/)
   assert.match(outLatest, /^ProtectHome=true$/m)
   assert.match(outLatest, /^ReadWritePaths=\/opt\/workbuddy2api\/auths \/opt\/workbuddy2api\/data$/m)
   assert.match(outLatest, /grep api_key \/opt\/workbuddy2api\/data\/config\.json/)
   assert.doesNotMatch(outLatest, /MemoryDenyWriteExecute|NoExecPaths/)
+
+  const out386 = runScript(['--dry-run'], { WB2A_ARCH: 'i686' })
+  assert.match(out386, /releases\/download\/latest\/wb2api-panel-linux-386\.tar\.gz/)
 
   const outVer = runScript(
     ['--dry-run', '--version', '1.14.0-rc.1', '--dir', '/home/ops/wb2api', '--user', 'ops', '--service', 'wb2a.service', '--listen', '127.0.0.1:8080', '--proxy', 'http://127.0.0.1:7890'],
