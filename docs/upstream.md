@@ -5,7 +5,7 @@
 1. **[Sliverkiss](https://github.com/Sliverkiss)/workbuddy2api**：原始项目，奠定了网关、账号池调度、错误分类与提示词体系（仓库已删除，链接指向作者主页）。
 2. **[linguo2625469/workbuddy2api-panel](https://github.com/linguo2625469/workbuddy2api-panel)**：重要上游，加入了 Web 管理面板、积分任务体系、请求指标等大量能力，已于 2026-10-21 停止维护，停更前的最后一次提交是 `73a7560`。
 3. **[yreidev/workbuddy2api-panel](https://github.com/yreidev/workbuddy2api-panel)**：直接上游，面板用 React + HeroUI 重写，独立维护。
-4. **[Black-Moss/workbuddy2api-panel-i686](https://github.com/Black-Moss/workbuddy2api-panel-i686)**：本仓库，基于上游的 i686 移植，新增 Linux 386 发布包、Docker 镜像与一键安装支持。
+4. **[Black-Moss/workbuddy2api-panel-classic](https://github.com/Black-Moss/workbuddy2api-panel-classic)**：本仓库，经典兼容版，负责把 wb2api 移植到各种旧版本设备中，包含 Linux 386 发布包、Docker 镜像与一键安装支持。
 
 上游停更前，本仓库定期合并 [linguo2625469/workbuddy2api-panel](https://github.com/linguo2625469/workbuddy2api-panel) 的后端改动，并把上游对旧版面板的改动移植到新面板。整体合并到 `6b31db6`（见下方[同步记录](#同步记录)）；`6b31db6` 之后到停更的 `73a7560` 之间的最后一批改动不再整体合并，修复类的逐个挑进来（见[停更前最后一批](#停更前最后一批)），功能类逐项决定。原始项目的设计（账号池调度、错误分类、提示词体系）原样保留。
 

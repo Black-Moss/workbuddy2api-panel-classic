@@ -7,7 +7,7 @@
 
 [Unit]
 Description=WorkBuddy2API Panel 网关服务
-Documentation=https://github.com/Black-Moss/workbuddy2api-panel-i686
+Documentation=https://github.com/Black-Moss/workbuddy2api-panel-classic
 After=network-online.target
 Wants=network-online.target
 

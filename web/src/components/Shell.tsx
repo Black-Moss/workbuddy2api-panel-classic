@@ -30,7 +30,7 @@ import { NAV_ICONS } from './navIcons'
 import { UpdateBadge, UpdateNotice, type ManualPanel } from './UpdateNotice'
 
 /** 本面板的源码仓库（侧栏底部的链接） */
-const REPO = { name: 'Black-Moss/workbuddy2api-panel-i686', url: 'https://github.com/Black-Moss/workbuddy2api-panel-i686' }
+const REPO = { name: 'Black-Moss/workbuddy2api-panel-classic', url: 'https://github.com/Black-Moss/workbuddy2api-panel-classic' }
 const SIDEBAR_MODES = ['expanded', 'collapsed'] as const
 
 export function Shell() {

@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   stale:
-    if: github.repository == 'yreidev/workbuddy2api-panel'
+    if: github.repository == 'Black-Moss/workbuddy2api-panel-classic'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/stale@v11

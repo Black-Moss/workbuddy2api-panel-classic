@@ -30,8 +30,8 @@ import (
 )
 
 const (
-	defaultUpdateURL = "https://raw.githubusercontent.com/Black-Moss/workbuddy2api-panel-i686/main/docs/CHANGELOG.md"
-	releaseTagURL    = "https://github.com/Black-Moss/workbuddy2api-panel-i686/releases/tag/v"
+	defaultUpdateURL = "https://raw.githubusercontent.com/Black-Moss/workbuddy2api-panel-classic/main/docs/CHANGELOG.md"
+	releaseTagURL    = "https://github.com/Black-Moss/workbuddy2api-panel-classic/releases/tag/v"
 	updateInterval   = 6 * time.Hour
 	updateTimeout    = 15 * time.Second
 	updateMaxBytes   = 1 << 20

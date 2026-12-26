@@ -5,7 +5,7 @@
 // 许可与出处声明：「版本信息」窗口（AGPL-3.0 第 5 条 d 款的适当法律声明）和浏览器控制台共用。
 // 条款原文在仓库的 LICENSE、NOTICE。
 
-export const REPO_URL = 'https://github.com/Black-Moss/workbuddy2api-panel-i686'
+export const REPO_URL = 'https://github.com/Black-Moss/workbuddy2api-panel-classic'
 export const LICENSE_URL = REPO_URL + '/blob/main/LICENSE'
 export const NOTICE_URL = REPO_URL + '/blob/main/NOTICE'
 export const UPSTREAMS = [

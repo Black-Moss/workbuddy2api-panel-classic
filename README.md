@@ -2,17 +2,17 @@
 
 <img src="logo.png" alt="WorkBuddy2API" width="112">
 
-# WorkBuddy2API Panel i686
+# WorkBuddy2API Panel Classic
 
-**[yreidev/workbuddy2api-panel](https://github.com/yreidev/workbuddy2api-panel) 的 i686 移植版**
+**[yreidev/workbuddy2api-panel](https://github.com/yreidev/workbuddy2api-panel) 的经典兼容版**，负责把 wb2api 移植到各种旧版本设备中。
 
 Claude Code / Codex 直连 · 模型路由 · 请求头对齐官方桌面端 5.13.2 / 5.13.4 · 主备入口与 HTTPDNS 自动切换 · 国内 / 国际双域合池 · 企业号用上 Claude · 积分任务全自动 · 面板一键更新
 
-[![构建](https://img.shields.io/github/actions/workflow/status/Black-Moss/workbuddy2api-panel-i686/main-release.yml?branch=main&style=flat-square&label=build)](https://github.com/Black-Moss/workbuddy2api-panel-i686/actions/workflows/main-release.yml)
-[![版本](https://img.shields.io/github/v/release/Black-Moss/workbuddy2api-panel-i686?style=flat-square&label=release)](https://github.com/Black-Moss/workbuddy2api-panel-i686/releases/latest)
+[![构建](https://img.shields.io/github/actions/workflow/status/Black-Moss/workbuddy2api-panel-classic/main-release.yml?branch=main&style=flat-square&label=build)](https://github.com/Black-Moss/workbuddy2api-panel-classic/actions/workflows/main-release.yml)
+[![版本](https://img.shields.io/github/v/release/Black-Moss/workbuddy2api-panel-classic?style=flat-square&label=release)](https://github.com/Black-Moss/workbuddy2api-panel-classic/releases/latest)
 [![测试覆盖率](https://img.shields.io/badge/coverage-98.8%25-brightgreen?style=flat-square)](docs/deployment.md#从源码构建)
-[![Docker 镜像](https://img.shields.io/badge/ghcr.io-latest-2496ED?style=flat-square&logo=docker&logoColor=white)](https://github.com/Black-Moss/workbuddy2api-panel-i686/pkgs/container/workbuddy2api-panel-i686)
-[![下载最新构建](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-%E6%9C%80%E6%96%B0%E6%9E%84%E5%BB%BA-0DBD8B?style=flat-square&logo=github)](https://github.com/Black-Moss/workbuddy2api-panel-i686/releases/tag/latest)
+[![Docker 镜像](https://img.shields.io/badge/ghcr.io-latest-2496ED?style=flat-square&logo=docker&logoColor=white)](https://github.com/Black-Moss/workbuddy2api-panel-classic/pkgs/container/workbuddy2api-panel-classic)
+[![下载最新构建](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-%E6%9C%80%E6%96%B0%E6%9E%84%E5%BB%BA-0DBD8B?style=flat-square&logo=github)](https://github.com/Black-Moss/workbuddy2api-panel-classic/releases/tag/latest)
 [![Go](https://img.shields.io/badge/Go-1.26+-00ADD8?style=flat-square&logo=go&logoColor=white)](go.mod)
 [![OpenAI 兼容](https://img.shields.io/badge/API-OpenAI%20%E5%85%BC%E5%AE%B9-412991?style=flat-square)](docs/api.md)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-blue?style=flat-square)](LICENSE)
@@ -32,7 +32,7 @@ Claude Code / Codex 直连 · 模型路由 · 请求头对齐官方桌面端 5.1
 WorkBuddy2API 是一个自托管网关：把你的多个 WorkBuddy 账号接成一个 OpenAI 兼容的 API，自动挑选可用账号、处理限流与换号，并每天替你完成签到和成长任务。现有的 SDK、聊天应用、编程工具填上地址和密钥就能用。
 
 > [!WARNING]
-> **i686 移植版暂不支持 Qoder 自动设备身份**：Qoder 自动初始化设备身份依赖官方 x64 / ARM64 组件，386 上不可用，需要 Qoder 请用 64 位版本或手动导入官方设备身份；Docker 已提供 `linux/386` 镜像。
+> **经典版在 `linux/386` 上暂不支持 Qoder 自动设备身份**：Qoder 自动初始化设备身份依赖官方 x64 / ARM64 组件，386 上不可用，需要 Qoder 请用 64 位版本或手动导入官方设备身份；Docker 已提供 `linux/386` 镜像。
 
 ## 和原版比多了什么
 
@@ -109,7 +109,7 @@ GitHub 上叫 workbuddy2api-panel 的仓库有好几个。本仓库是在原版 
 
 ## 快速开始
 
-**1. 启动**（Docker，Linux x64 / ARM64 / i686）
+**1. 启动**（Docker）
 
 ```bash
 mkdir -p workbuddy2api/auths workbuddy2api/data && cd workbuddy2api
@@ -117,7 +117,7 @@ mkdir -p workbuddy2api/auths workbuddy2api/data && cd workbuddy2api
 docker run -d --name workbuddy2api --restart unless-stopped \
   --user "$(id -u):$(id -g)" -p 7863:7863 -e TZ=Asia/Shanghai \
   -v "$PWD/auths:/app/auths" -v "$PWD/data:/app/data" \
-  ghcr.io/black-moss/workbuddy2api-panel-i686:latest
+  ghcr.io/black-moss/workbuddy2api-panel-classic:latest
 ```
 
 首次启动会生成 `data/config.json`，`api_key` 是随机值，用 `grep api_key data/config.json` 查看。
@@ -127,7 +127,7 @@ docker run -d --name workbuddy2api --restart unless-stopped \
 **3. 接入客户端**：Base URL 填 `http://localhost:7863/v1`，API Key 填上面的密钥，见下一节。
 
 > [!TIP]
-> 不用 Docker？Linux 服务器可用[一键安装脚本（systemd）](docs/deployment.md#linux-一键安装systemd)，或到[最新构建](https://github.com/Black-Moss/workbuddy2api-panel-i686/releases/tag/latest)下载对应平台的包（Windows / Linux / macOS），解压后直接运行 `wb2api`。Docker Compose、源码构建、升级与备份见[部署与运维](docs/deployment.md)。
+> 不用 Docker？Linux 服务器可用[一键安装脚本（systemd）](docs/deployment.md#linux-一键安装systemd)，或到[最新构建](https://github.com/Black-Moss/workbuddy2api-panel-classic/releases/tag/latest)下载对应平台的包（Windows / Linux / macOS），解压后直接运行 `wb2api`。Docker Compose、源码构建、升级与备份见[部署与运维](docs/deployment.md)。
 
 ## 接入客户端
 
@@ -237,7 +237,7 @@ flowchart LR
 
 | 文档 | 内容 |
 |---|---|
-| [部署与运维](docs/deployment.md) | Docker（x64 / ARM64 / i686）、Compose、Linux 一键安装（systemd）、二进制、源码构建；添加账号、升级、备份、优雅停机、工具脚本 |
+| [部署与运维](docs/deployment.md) | Docker（x64 / ARM64 / 386）、Compose、Linux 一键安装（systemd）、二进制、源码构建；添加账号、升级、备份、优雅停机、工具脚本 |
 | [配置](docs/configuration.md) | 全部配置项与默认值、上游超时、环境变量、热生效规则 |
 | [网关与选号](docs/gateway.md) | 选号策略、跨域负载均衡、会话粘性、错误处置、提示词与内容审核、工具调用还原 |
 | [按号代理与代理池](docs/proxy.md) | 代理池分组、批量导入、分配与上限、代理不通与到期、出口 IP、只许走号的代理、风控波按出口分开算 |
@@ -258,7 +258,7 @@ flowchart LR
 
 ## 反馈问题
 
-在 [issue](https://github.com/Black-Moss/workbuddy2api-panel-i686/issues/new/choose) 里选「问题反馈」「功能建议」或「使用求助」填表。问题反馈要填包含预发布后缀的完整版本号、部署方式、出问题的平台和账号类型，并贴报错原文和运行日志（文字，不要只发截图；面板整页出错时点出错页上的「复制错误信息」）；缺了机器人会留言提醒、打上「待补充」，14 天没补充自动关闭，之后补上信息回复一下会自动重新打开。贴出来之前先把 token、Cookie、手机号、邮箱、IP 打码。
+在 [issue](https://github.com/Black-Moss/workbuddy2api-panel-classic/issues/new/choose) 里选「问题反馈」「功能建议」或「使用求助」填表。问题反馈要填包含预发布后缀的完整版本号、部署方式、出问题的平台和账号类型，并贴报错原文和运行日志（文字，不要只发截图；面板整页出错时点出错页上的「复制错误信息」）；缺了机器人会留言提醒、打上「待补充」，14 天没补充自动关闭，之后补上信息回复一下会自动重新打开。贴出来之前先把 token、Cookie、手机号、邮箱、IP 打码。
 
 ## 致谢
 
@@ -322,7 +322,7 @@ flowchart LR
 - 在 README 或主要说明文档的显眼处写明出处并附上链接，例如：
 
   ```text
-  本项目基于 / 包含了 workbuddy2api-panel 的代码：https://github.com/Black-Moss/workbuddy2api-panel-i686（AGPL-3.0）
+  本项目基于 / 包含了 workbuddy2api-panel 的代码：https://github.com/Black-Moss/workbuddy2api-panel-classic（AGPL-3.0）
   ```
 
 - 有界面的（网页面板、桌面程序、命令行交互界面等），在「关于」窗口或页脚里写明同样的出处和链接；

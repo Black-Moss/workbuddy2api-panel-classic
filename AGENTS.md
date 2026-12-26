@@ -24,6 +24,8 @@
 
 ## 项目概况
 
+本仓库为 WorkBuddy2API Panel Classic（经典兼容版），负责把 wb2api 移植到各种旧版本设备中。
+
 WorkBuddy / CodeBuddy 的非官方网关：把多个账号组成账号池，对外提供 OpenAI 兼容接口，以及 Claude Code（Anthropic Messages）和 Codex（Responses）入口，附带 Web 管理面板。面板构建后嵌进 Go 二进制，一个程序就能跑。
 
 | 目录 | 内容 |

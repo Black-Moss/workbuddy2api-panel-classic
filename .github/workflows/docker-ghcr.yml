@@ -17,7 +17,7 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  # github.repository 自动小写化，得到 ghcr.io/black-moss/workbuddy2api-panel-i686
+  # github.repository 自动小写化，得到 ghcr.io/black-moss/workbuddy2api-panel-classic
   IMAGE_NAME: ${{ github.repository }}
 
 jobs:

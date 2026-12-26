@@ -8,7 +8,7 @@
 # 保留 LICENSE / NOTICE，创建 auths/、data/、data/qoder-umid/sdk 及 .config 软链。
 set -euo pipefail
 
-REPO="${WB2A_REPO:-Black-Moss/workbuddy2api-panel-i686}"
+REPO="${WB2A_REPO:-Black-Moss/workbuddy2api-panel-classic}"
 VERSION="latest"
 INSTALL_DIR="/opt/workbuddy2api"
 RUN_USER="wb2api"
@@ -258,7 +258,7 @@ render_service() {
 
 [Unit]
 Description=WorkBuddy2API Panel 网关服务
-Documentation=https://github.com/Black-Moss/workbuddy2api-panel-i686
+Documentation=https://github.com/Black-Moss/workbuddy2api-panel-classic
 After=network-online.target
 Wants=network-online.target
 

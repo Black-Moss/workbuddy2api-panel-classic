@@ -7,7 +7,7 @@ import { isExternalHref } from './links'
 
 describe('isExternalHref', () => {
   it('完整地址是外链，面板内部路径不是', () => {
-    expect(isExternalHref('https://github.com/Black-Moss/workbuddy2api-panel-i686')).toBe(true)
+    expect(isExternalHref('https://github.com/Black-Moss/workbuddy2api-panel-classic')).toBe(true)
     expect(isExternalHref('mailto:a@b.c')).toBe(true)
     expect(isExternalHref('//example.com/x')).toBe(true)
     expect(isExternalHref('/accounts')).toBe(false)
