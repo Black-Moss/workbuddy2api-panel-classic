@@ -44,7 +44,7 @@ func runFn(fn func()) {
 func TestLaunchEntry(t *testing.T) {
 	t.Run("没有安装版本", func(t *testing.T) {
 		calls := stubExec(t, nil)
-		u := Launch(t.TempDir(), "1.1.0")
+		u := LaunchForPlatform(t.TempDir(), "1.1.0", "linux", "386", "")
 		if u == nil || u.override || !u.Status().Supported {
 			t.Fatalf("Updater = %+v", u)
 		}
@@ -58,7 +58,7 @@ func TestLaunchEntry(t *testing.T) {
 		prep := newUpdater(dataDir, "1.1.0")
 		installed(t, prep, Manifest{Version: "1.2.0"}, fakeBinary("1.2.0"))
 		calls := stubExec(t, nil)
-		runFn(func() { Launch(dataDir, "1.1.0") })
+		runFn(func() { LaunchForPlatform(dataDir, "1.1.0", "linux", "386", "") })
 		want := filepath.Join(dataDir, "bin", binName)
 		if len(*calls) != 1 || (*calls)[0].path != want || (*calls)[0].args[0] != want {
 			t.Fatalf("exec 参数不对: %+v，want %s", *calls, want)
@@ -73,7 +73,7 @@ func TestLaunchEntry(t *testing.T) {
 			t.Fatal(err)
 		}
 		calls := stubExec(t, nil)
-		runFn(func() { Launch(dataDir, "1.1.0") })
+		runFn(func() { LaunchForPlatform(dataDir, "1.1.0", "linux", "386", "") })
 		if len(*calls) != 0 {
 			t.Fatalf("校验不过不应 exec: %+v", *calls)
 		}

@@ -104,7 +104,7 @@ IP 属于个人信息，所以由 `logging.request_client_info` 控制，默认�
 
 限制：
 
-- 只支持 Linux 与 macOS（amd64 / arm64）。Windows 不能原地重启，弹窗里只给手动升级方法。
+- 只支持经典版发布的 Linux 386、ARMv6 与 ARMv7。其他平台不能原地更新，弹窗里只给手动升级方法。
 - 只更新网关本身。镜像里的 `login`、`signin_bin`、`credit` 等命令行工具和脚本仍是镜像自带的版本，要更新它们得拉新镜像。
 - 数据目录必须可写，而且不能挂载成 `noexec`（试运行时会报出来）。
 - 下载走 `github.com`，认 `HTTPS_PROXY` 环境变量。服务器访问不了 GitHub 时一键更新会失败，按弹窗里的方法手动升级即可。

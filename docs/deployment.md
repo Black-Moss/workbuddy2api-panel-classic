@@ -17,10 +17,10 @@
 
 | 方式 | 适合 | 需要 |
 |---|---|---|
-| Docker 镜像 | 服务器、NAS，免克隆免构建 | Docker；支持 `linux/amd64`、`linux/arm64`、`linux/386` |
+| Docker 镜像 | 旧设备、NAS，免克隆免构建 | Docker；支持 `linux/386`、`linux/arm/v6`、`linux/arm/v7` |
 | Docker Compose | 想改源码再部署、或习惯 compose 管理 | Docker + Compose，需要克隆仓库 |
-| Linux 一键安装（systemd） | Linux 服务器常驻运行、不想装 Docker | `curl`、`tar`、`sha256sum`、`systemd`（`linux/amd64` / `linux/arm64` / `linux/386`） |
-| 单文件二进制 | Windows / macOS / Linux，不想装 Docker | 无；面板前端已打进二进制 |
+| Linux 一键安装（systemd） | Linux 旧设备常驻运行、不想装 Docker | `curl`、`tar`、`sha256sum`、`systemd`（386 / ARMv6 / ARMv7） |
+| 单文件二进制 | Linux 旧设备，不想装 Docker | 无；面板前端已打进二进制 |
 | 从源码构建 | 开发调试 | Go 1.26+、Node.js 22+ |
 
 常规数据使用两个可写目录：`auths/`（账号凭证）和 `data/`（池状态、用量、请求记录与运行日志的留存）。Qoder 自动设备初始化另需 glibc（Alpine 使用 `gcompat`）及 `libstdc++`，经代理初始化／刷新还需 `proxychains-ng` 的 `proxychains4`，镜像已包含；独立二进制部署还需保留运行用户的 SDK 状态，详见[Qoder 设备身份](qoder-device-identity.md)。
@@ -48,7 +48,7 @@ docker run -d --name workbuddy2api --restart unless-stopped \
 
 镜像标签：`latest`（同 `main`）跟随 `main` 分支最近的正式构建；每个正式版本有 `x.y.z`、`x.y`、`x` 三个标签（如 `1.0.0`、`1.0`、`1`），想固定版本或只跟随某个主版本就用它们；正式构建另有一个 `sha-xxxxxxx` 标签。预发布镜像只使用完整候选版本号，例如 `1.14.0-rc.1`。各版本的变更见[更新日志](CHANGELOG.md)。
 
-镜像同时发布 `linux/amd64`、`linux/arm64` 与 `linux/386` 三种架构。WorkBuddy、Trae 以及导入设备身份的 Qoder 账号均为纯静态 Go 程序运行；`linux/386` 由同一 `Dockerfile` 交叉编译，可供 i686 设备部署。当前多架构 `Dockerfile` 已实测通过 `linux/amd64` 完整构建、服务启动 `/readyz` 及容器内直连／`proxychains4`（国内／国际）Qoder 自动 UMID，并已验证 `linux/arm64` Go 交叉编译阶段（`EM_AARCH64` + 多架构缓存共享）及 Alpine 3.20 `aarch64` 运行依赖包与 `gcompat` ABI 符号对称性。Qoder **自动 UMID 初始化**在 `linux/386` 上不可用，在 Alpine 3.20 `linux/arm64` 实际运行及原生 ARM64 物理机上也**尚未实测（未确认）**，若遇不兼容可改为导入官方设备身份，详见[Qoder 设备身份](qoder-device-identity.md)。
+经典版镜像只发布 `linux/386`、`linux/arm/v6` 与 `linux/arm/v7` 三种架构。`linux/386` 由同一 `Dockerfile` 交叉编译，可供 i686 设备部署；ARMv6 与 ARMv7 通过 QEMU 构建 Alpine 运行层。经典版暂不支持 Qoder 自动设备身份，需要 Qoder 时请使用 64 位版本或手动导入官方设备身份，详见[Qoder 设备身份](qoder-device-identity.md)。
 
 ## Docker Compose
 
@@ -74,7 +74,7 @@ docker compose down         # 停止并移除容器，./auths 与 ./data 不受�
 
 ## Linux 一键安装（systemd）
 
-适合在 Linux 服务器（`linux/amd64`、`linux/arm64`、`linux/386`）上直接运行预编译二进制并托管给 `systemd`，免装 Docker。脚本会自动识别架构、从 GitHub Releases 下载包并强制校验 `checksums.txt`（SHA-256），保留 `LICENSE`/`NOTICE`，创建专用系统用户与 `auths/`、`data/`、`data/qoder-umid/sdk`（`0700`）目录，并在安装目录下建立 `.config -> data/qoder-umid/sdk` 软链以持久化 Qoder UMID SDK 状态。
+适合在 Linux 旧设备（386、ARMv6、ARMv7）上直接运行预编译二进制并托管给 `systemd`，免装 Docker。脚本会自动识别架构、从 GitHub Releases 下载包并强制校验 `checksums.txt`（SHA-256），保留 `LICENSE`/`NOTICE`，创建专用系统用户与 `auths/`、`data/`、`data/qoder-umid/sdk`（`0700`）目录，并在安装目录下建立 `.config -> data/qoder-umid/sdk` 软链以持久化 Qoder UMID SDK 状态。
 
 ```bash
 # 安装最新正式构建并配置 systemd 服务（默认装到 /opt/workbuddy2api）
@@ -118,25 +118,22 @@ bash scripts/install-linux.sh --dry-run
 
 | 平台 | 文件 |
 |---|---|
-| Windows x64 | [`wb2api-panel-windows-amd64.zip`](https://github.com/Black-Moss/workbuddy2api-panel-classic/releases/download/latest/wb2api-panel-windows-amd64.zip) |
-| Linux x64 | [`wb2api-panel-linux-amd64.tar.gz`](https://github.com/Black-Moss/workbuddy2api-panel-classic/releases/download/latest/wb2api-panel-linux-amd64.tar.gz) |
-| Linux ARM64 | [`wb2api-panel-linux-arm64.tar.gz`](https://github.com/Black-Moss/workbuddy2api-panel-classic/releases/download/latest/wb2api-panel-linux-arm64.tar.gz) |
 | Linux i686（386） | [`wb2api-panel-linux-386.tar.gz`](https://github.com/Black-Moss/workbuddy2api-panel-classic/releases/download/latest/wb2api-panel-linux-386.tar.gz) |
-| macOS Intel | [`wb2api-panel-darwin-amd64.tar.gz`](https://github.com/Black-Moss/workbuddy2api-panel-classic/releases/download/latest/wb2api-panel-darwin-amd64.tar.gz) |
-| macOS Apple 芯片 | [`wb2api-panel-darwin-arm64.tar.gz`](https://github.com/Black-Moss/workbuddy2api-panel-classic/releases/download/latest/wb2api-panel-darwin-arm64.tar.gz) |
+| Linux ARMv6 | [`wb2api-panel-linux-armv6.tar.gz`](https://github.com/Black-Moss/workbuddy2api-panel-classic/releases/download/latest/wb2api-panel-linux-armv6.tar.gz) |
+| Linux ARMv7 | [`wb2api-panel-linux-armv7.tar.gz`](https://github.com/Black-Moss/workbuddy2api-panel-classic/releases/download/latest/wb2api-panel-linux-armv7.tar.gz) |
 
 ```bash
-# 以 Linux x64 为例
-curl -fLO https://github.com/Black-Moss/workbuddy2api-panel-classic/releases/download/latest/wb2api-panel-linux-amd64.tar.gz
-tar xzf wb2api-panel-linux-amd64.tar.gz
-./wb2api                 # Windows：解压后运行 .\wb2api.exe
+# 以 Linux 386 为例
+curl -fLO https://github.com/Black-Moss/workbuddy2api-panel-classic/releases/download/latest/wb2api-panel-linux-386.tar.gz
+tar xzf wb2api-panel-linux-386.tar.gz
+./wb2api
 # 首次启动在当前目录生成 config.json（含随机 api_key，日志里打印一次）
 # 浏览器打开 http://127.0.0.1:7863/panel/
 ```
 
-想固定版本，到 [Releases](https://github.com/Black-Moss/workbuddy2api-panel-classic/releases) 下载带版本号的包（如 `wb2api-panel-v1.0.0-linux-amd64.tar.gz`），每个版本的变更写在它的 Release 说明里。
+想固定版本，到 [Releases](https://github.com/Black-Moss/workbuddy2api-panel-classic/releases) 下载带版本号的包（如 `wb2api-panel-v1.18.0-linux-386.tar.gz`），每个版本的变更写在它的 Release 说明里。其他平台请从源码构建。
 
-每个包里是 `wb2api`、`config.example.json`、`README.md` 和许可证 `LICENSE`、`NOTICE`；同一个 Release 里的 `checksums.txt` 可用 `sha256sum -c --ignore-missing checksums.txt` 校验。二进制没有签名，在 macOS 上用浏览器下载后运行可能被系统拦截，执行 `xattr -d com.apple.quarantine wb2api` 解除即可（用上面的 `curl` 下载不会被标记）。
+每个包里是 `wb2api`、`config.example.json`、`README.md` 和许可证 `LICENSE`、`NOTICE`；同一个 Release 里的 `checksums.txt` 可用 `sha256sum -c --ignore-missing checksums.txt` 校验。
 
 ## 从源码构建
 
@@ -213,7 +210,7 @@ Compose 部署：`git pull && docker compose up -d --build`。
 
 二进制部署：下载新版本的包，替换 `wb2api` 后重启；`config.json`、`auths/`、`data/` 原样保留。
 
-有新版本时面板会弹窗提醒（见[更新提醒](panel.md#更新提醒)），各版本的变更见[更新日志](CHANGELOG.md)。在 Linux 和 macOS 上还可以直接在弹窗里[一键更新](panel.md#一键更新)：新程序放在 `data/bin/`，重建容器也保留；以后拉了更新的镜像，会自动以镜像里的版本为准。
+有新版本时面板会弹窗提醒（见[更新提醒](panel.md#更新提醒)），各版本的变更见[更新日志](CHANGELOG.md)。在经典版发布的 Linux 386、ARMv6 与 ARMv7 上还可以直接在弹窗里[一键更新](panel.md#一键更新)：新程序放在 `data/bin/`，重建容器也保留；以后拉了更新的镜像，会自动以镜像里的版本为准。
 
 > [!NOTE]
 > 旧版镜像默认读取镜像里自带的样例配置（`api_key` 为公开的 `test_key`）。如果你以前用 `docker run` 部署时没加 `-config`，升级后会在 `data/config.json` 生成新配置和新密钥，客户端里的密钥要换成新的；以前在面板里改过的配置也要重新设置一次。

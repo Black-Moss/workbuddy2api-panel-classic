@@ -211,10 +211,10 @@ validate_args() {
 detect_arch() {
   local raw="${WB2A_ARCH:-$(uname -m)}"
   case "$raw" in
-    x86_64|amd64) ARCH="amd64" ;;
-    aarch64|arm64) ARCH="arm64" ;;
     i386|i486|i586|i686) ARCH="386" ;;
-    *) die "暂不支持的 Linux 架构：${raw}（目前提供 linux/amd64、linux/arm64 与 linux/386 预编译包）" ;;
+    armv6l) ARCH="armv6" ;;
+    armv7l|armv8l) ARCH="armv7" ;;
+    *) die "暂不支持的 Linux 架构：${raw}（目前提供 linux/386、linux/armv6 与 linux/armv7 预编译包）" ;;
   esac
 }
 

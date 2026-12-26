@@ -140,7 +140,7 @@ func TestSelfUpdateBusy(t *testing.T) {
 		srv.Close()
 	}()
 
-	upd := selfupdate.Launch(t.TempDir(), "1.1.0")
+	upd := selfupdate.LaunchForPlatform(t.TempDir(), "1.1.0", "linux", "386", "")
 	upd.DownloadBase = srv.URL + "/"
 	upd.Restart = func() { t.Error("下载未完成不应重启") }
 	live := livecfg.New(livecfg.Snapshot{UpdateCheck: true})

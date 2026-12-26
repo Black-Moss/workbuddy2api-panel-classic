@@ -43,8 +43,8 @@ test('install-linux.sh 语法合法且包含 AGPL-3.0 SPDX 声明头', () => {
 })
 
 test('dry-run 默认 latest 与指定版本/架构/参数渲染正确', () => {
-  const outLatest = runScript(['--dry-run'], { WB2A_ARCH: 'x86_64' })
-  assert.match(outLatest, /releases\/download\/latest\/wb2api-panel-linux-amd64\.tar\.gz/)
+  const outLatest = runScript(['--dry-run'], { WB2A_ARCH: 'i686' })
+  assert.match(outLatest, /releases\/download\/latest\/wb2api-panel-linux-386\.tar\.gz/)
   assert.match(outLatest, /https:\/\/github\.com\/Black-Moss\/workbuddy2api-panel-classic\/releases\/download\/latest/)
   assert.match(outLatest, /releases\/download\/latest\/checksums\.txt/)
   assert.match(outLatest, /\/opt\/workbuddy2api\/\.config -> \/opt\/workbuddy2api\/data\/qoder-umid\/sdk/)
@@ -53,14 +53,14 @@ test('dry-run 默认 latest 与指定版本/架构/参数渲染正确', () => {
   assert.match(outLatest, /grep api_key \/opt\/workbuddy2api\/data\/config\.json/)
   assert.doesNotMatch(outLatest, /MemoryDenyWriteExecute|NoExecPaths/)
 
-  const out386 = runScript(['--dry-run'], { WB2A_ARCH: 'i686' })
-  assert.match(out386, /releases\/download\/latest\/wb2api-panel-linux-386\.tar\.gz/)
+  const outArm6 = runScript(['--dry-run'], { WB2A_ARCH: 'armv6l' })
+  assert.match(outArm6, /releases\/download\/latest\/wb2api-panel-linux-armv6\.tar\.gz/)
 
   const outVer = runScript(
     ['--dry-run', '--version', '1.14.0-rc.1', '--dir', '/home/ops/wb2api', '--user', 'ops', '--service', 'wb2a.service', '--listen', '127.0.0.1:8080', '--proxy', 'http://127.0.0.1:7890'],
-    { WB2A_ARCH: 'aarch64' },
+    { WB2A_ARCH: 'armv7l' },
   )
-  assert.match(outVer, /releases\/download\/v1\.14\.0-rc\.1\/wb2api-panel-v1\.14\.0-rc\.1-linux-arm64\.tar\.gz/)
+  assert.match(outVer, /releases\/download\/v1\.14\.0-rc\.1\/wb2api-panel-v1\.14\.0-rc\.1-linux-armv7\.tar\.gz/)
   assert.match(outVer, /releases\/download\/v1\.14\.0-rc\.1\/checksums\.txt/)
   assert.match(outVer, /^User=ops$/m)
   assert.match(outVer, /^ProtectHome=false$/m)
@@ -70,17 +70,17 @@ test('dry-run 默认 latest 与指定版本/架构/参数渲染正确', () => {
   assert.match(outVer, /^Environment=ALL_PROXY=http:\/\/127\.0\.0\.1:7890$/m)
   assert.match(outVer, /\/etc\/systemd\/system\/wb2a\.service/)
 
-  const outRoot = runScript(['--dry-run', '--dir', '/root/wb2api'], { WB2A_ARCH: 'x86_64' })
+  const outRoot = runScript(['--dry-run', '--dir', '/root/wb2api'], { WB2A_ARCH: 'i686' })
   assert.match(outRoot, /^ProtectHome=false$/m)
 
-  const outNoSystemd = runScript(['--dry-run', '--no-systemd'], { WB2A_ARCH: 'x86_64' })
+  const outNoSystemd = runScript(['--dry-run', '--no-systemd'], { WB2A_ARCH: 'i686' })
   assert.match(outNoSystemd, /跳过（--no-systemd）/)
   assert.doesNotMatch(outNoSystemd, /\[Unit\]/)
 
   // systemd % specifier 转义：代理密码含 %40 与目录含 % 须转义为 %%
   const outPct = runScript(
     ['--dry-run', '--dir', '//home//ops/wb%20api///', '--proxy', 'http://user:p%40ss@127.0.0.1:7890'],
-    { WB2A_ARCH: 'x86_64' },
+    { WB2A_ARCH: 'i686' },
   )
   assert.match(outPct, /^ProtectHome=false$/m)
   assert.match(outPct, /^WorkingDirectory=\/home\/ops\/wb%%20api$/m)
@@ -90,6 +90,12 @@ test('dry-run 默认 latest 与指定版本/架构/参数渲染正确', () => {
   assert.match(outPct, /^Environment=HTTPS_PROXY=http:\/\/user:p%%40ss@127\.0\.0\.1:7890$/m)
   assert.match(outPct, /^Environment=HTTP_PROXY=http:\/\/user:p%%40ss@127\.0\.0\.1:7890$/m)
   assert.match(outPct, /^Environment=ALL_PROXY=http:\/\/user:p%%40ss@127\.0\.0\.1:7890$/m)
+})
+
+test('dry-run 拒绝未发布的架构', () => {
+  for (const arch of ['x86_64', 'aarch64', 'armv5tel']) {
+    assert.throws(() => runScript(['--dry-run'], { WB2A_ARCH: arch }), /暂不支持的 Linux 架构/)
+  }
 })
 
 test('已有用户主组解析（User 与 Group 不同名时按 id -gn 解析）', (t) => {
@@ -109,7 +115,7 @@ exec "${realId}" "$@"
 `,
     { mode: 0o755 },
   )
-  const out = runScript(['--dry-run', '--user', 'nobody'], { PATH: `${binDir}:${process.env.PATH}`, WB2A_ARCH: 'x86_64' })
+  const out = runScript(['--dry-run', '--user', 'nobody'], { PATH: `${binDir}:${process.env.PATH}`, WB2A_ARCH: 'i686' })
   assert.match(out, /^User=nobody$/m)
   assert.match(out, /^Group=nogroup$/m)
   assert.match(out, /运行用户：nobody:nogroup/)
@@ -143,7 +149,7 @@ test('卸载 dry-run 与非法参数边界校验', () => {
     ['--unknown-flag'],
   ]
   for (const args of badCases) {
-    assert.throws(() => runScript(['--dry-run', ...args], { WB2A_ARCH: 'x86_64' }), `应拒绝非法参数: ${args.join(' ')}`)
+    assert.throws(() => runScript(['--dry-run', ...args], { WB2A_ARCH: 'i686' }), `应拒绝非法参数: ${args.join(' ')}`)
   }
   assert.throws(() => runScript(['--dry-run'], { WB2A_ARCH: 'mips64' }), /暂不支持的 Linux 架构/)
 })
@@ -168,7 +174,7 @@ test('离线 --no-systemd 完整安装、SHA-256 校验、原地升级保数据�
   writeFileSync(join(pkgSrc, 'internal', 'providers', 'NOTICE'), 'providers notice\n')
   writeFileSync(join(pkgSrc, 'internal', 'providers', 'cosy', 'NOTICE'), 'cosy notice\n')
 
-  const archiveName = 'wb2api-panel-v1.14.0-linux-amd64.tar.gz'
+  const archiveName = 'wb2api-panel-v1.14.0-linux-386.tar.gz'
   const archivePath = join(serveDir, archiveName)
   execFileSync('tar', ['-czf', archivePath, '-C', pkgSrc, 'wb2api', 'LICENSE', 'NOTICE', 'README.md', 'config.example.json', 'internal/providers/NOTICE', 'internal/providers/cosy/NOTICE'])
   const sha = createHash('sha256').update(readFileSync(archivePath)).digest('hex')
@@ -195,7 +201,7 @@ cp "${serveDir}/\${name}" "$out"
 `,
     { mode: 0o755 },
   )
-  const env = { PATH: `${binDir}:${process.env.PATH}`, WB2A_ARCH: 'x86_64' }
+  const env = { PATH: `${binDir}:${process.env.PATH}`, WB2A_ARCH: 'i686' }
 
   // 1. 首次安装
   const installOut = runScript(['--version', '1.14.0', '--dir', installDir, '--no-systemd'], env)

@@ -104,7 +104,7 @@ GitHub 上叫 workbuddy2api-panel 的仓库有好几个。本仓库是在原版 
 
 ## 快速开始
 
-**1. 启动**（Docker）
+**1. 启动**（Docker，Linux 386 / ARMv6 / ARMv7）
 
 ```bash
 mkdir -p workbuddy2api/auths workbuddy2api/data && cd workbuddy2api
@@ -122,7 +122,7 @@ docker run -d --name workbuddy2api --restart unless-stopped \
 **3. 接入客户端**：Base URL 填 `http://localhost:7863/v1`，API Key 填上面的密钥，见下一节。
 
 > [!TIP]
-> 不用 Docker？Linux 服务器可用[一键安装脚本（systemd）](docs/deployment.md#linux-一键安装systemd)，或到[最新构建](https://github.com/Black-Moss/workbuddy2api-panel-classic/releases/tag/latest)下载对应平台的包（Windows / Linux / macOS），解压后直接运行 `wb2api`。Docker Compose、源码构建、升级与备份见[部署与运维](docs/deployment.md)。
+> 不用 Docker？Linux 服务器可用[一键安装脚本（systemd）](docs/deployment.md#linux-一键安装systemd)，或到[最新构建](https://github.com/Black-Moss/workbuddy2api-panel-classic/releases/tag/latest)下载对应架构的包（Linux 386 / ARMv6 / ARMv7），解压后直接运行 `wb2api`。Docker Compose、源码构建、升级与备份见[部署与运维](docs/deployment.md)。
 
 ## 接入客户端
 

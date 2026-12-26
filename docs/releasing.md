@@ -49,13 +49,13 @@
 | 入口 | 执行与产物 |
 |---|---|
 | 只改说明文档、反馈表单、Issue 自动化或 PR 模板的 PR | 检查提交信息与仓库脚本。更新日志和随包分发的 README 仍走完整构建 |
-| 代码、依赖、打包或发布流程 PR | 检查前端、Go 和 Windows 持久化，生成六平台包供下载，验证 Docker 构建；仅产生 Actions artifacts |
+| 代码、依赖、打包或发布流程 PR | 检查前端、Go 和 Windows 持久化，生成经典版三架构包供下载，验证 Docker 构建；仅产生 Actions artifacts |
 | Actions 中手动运行 `go-binaries` | 可选择分支或标签做完整验证，产物在该次运行的 Artifacts 中 |
-| 推送到 `main` | `main-release` 将每次推送排队。六个平台打包成功后才推镜像，镜像成功后上传版本 Release，最后更新滚动下载 |
+| 推送到 `main` | `main-release` 将每次推送排队。三个架构打包成功后才推镜像，镜像成功后上传版本 Release，最后更新滚动下载 |
 
 | 源码版本 | GitHub Release | GHCR 镜像 |
 |---|---|---|
-| 新正式版，例如 `1.14.0` | 创建带版本号的 Release、六平台包和校验清单，并推进 Latest 和固定下载链接 | 完整版本、`1.14`、`1`、`latest`、`main` 和短 SHA |
+| 新正式版，例如 `1.18.0` | 创建带版本号的 Release、经典版三架构包和校验清单，并推进 Latest 和固定下载链接 | 完整版本、`1.18`、`1`、`latest`、`main` 和短 SHA |
 | 新预发布版，包括 alpha、beta、RC | 每个完整版本有自己的预发布 Release 和校验清单 | 只推完整版本标签，例如 `1.14.0-rc.2` |
 | 新提交沿用已发布的版本号 | 正式版只更新滚动下载；预发布版只验证构建 | 正式版只更新滚动标签及短 SHA；预发布版只构建 |
 
@@ -63,7 +63,7 @@
 
 发版中断时，在 **Actions → main-release → 对应推送 → Re-run failed jobs** 补跑。每个发布任务都会重新核对远端标签和 `main`。同一提交留下的草稿会补传文件再公开；已经完整发布的编号下载包保持原样。版本标签已属于其他提交时，请更新版本号；旧提交的重跑只补本版本产物，滚动标签继续指向较新的正式构建。已脱离 `main` 历史的提交只做验证。
 
-面板的[一键更新](panel.md#一键更新)直接下载这个 Release 里的 `wb2api-panel-vx.y.z-<系统>-<架构>.tar.gz`（包的根目录要有 `wb2api`）和 `checksums.txt`，再用 `wb2api -version` 试运行。改打包方式、文件名，或去掉 `-version` 参数，都会让一键更新失效，要同步改 `internal/selfupdate`（测试会核对工作流里的包名和打包命令）。推送后到 Release 建好之前点一键更新，会提示 CI 还在构建。
+面板的[一键更新](panel.md#一键更新)直接下载这个 Release 里的 `wb2api-panel-vx.y.z-linux-<架构>.tar.gz`（架构为 `386`、`armv6` 或 `armv7`，包的根目录要有 `wb2api`）和 `checksums.txt`，再用 `wb2api -version` 试运行。改打包方式、文件名，或去掉 `-version` 参数，都会让一键更新失效，要同步改 `internal/selfupdate`（测试会核对工作流里的包名和打包命令）。推送后到 Release 建好之前点一键更新，会提示 CI 还在构建。
 
 ## 更新日志的格式
 

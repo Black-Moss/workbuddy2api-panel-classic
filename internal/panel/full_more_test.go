@@ -594,7 +594,7 @@ func (errReader) Read([]byte) (int, error) { return 0, errors.New("read boom") }
 // 回滚成功（没跑着面板装的版本）：200 + restarting=false，文件被删掉。
 func TestRollbackSuccessResponse(t *testing.T) {
 	dataDir := t.TempDir()
-	upd := selfupdate.Launch(dataDir, "1.1.0")
+	upd := selfupdate.LaunchForPlatform(dataDir, "1.1.0", "linux", "386", "")
 	binDir := filepath.Join(dataDir, "bin")
 	if err := os.MkdirAll(binDir, 0o755); err != nil {
 		t.Fatal(err)

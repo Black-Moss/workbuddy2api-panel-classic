@@ -19,7 +19,6 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"testing"
 )
@@ -181,7 +180,7 @@ func TestStageCreateTempError(t *testing.T) {
 		t.Skip("root 下权限位不生效")
 	}
 	u := newTestUpdater(t, "1.1.0")
-	asset := AssetName("1.2.0", runtime.GOOS, runtime.GOARCH)
+	asset := assetName("1.2.0", "linux", "386", "")
 	sums := strings.Repeat("a", 64) + "  " + asset + "\n"
 	u.Client = okClient(sums)
 	if err := os.MkdirAll(u.dir, 0o755); err != nil {
@@ -211,7 +210,7 @@ func okClient(sums string) *http.Client {
 // stage：安装包下载失败。
 func TestStageArchiveFetchError(t *testing.T) {
 	u := newTestUpdater(t, "1.1.0")
-	asset := AssetName("1.2.0", runtime.GOOS, runtime.GOARCH)
+	asset := assetName("1.2.0", "linux", "386", "")
 	u.Client = okClient(strings.Repeat("a", 64) + "  " + asset + "\n")
 	err := u.stage(context.Background(), "1.2.0")
 	if err == nil || !strings.Contains(err.Error(), "HTTP 500") {
@@ -223,7 +222,7 @@ func TestStageArchiveFetchError(t *testing.T) {
 func TestStageSeekError(t *testing.T) {
 	u := newTestUpdater(t, "1.1.0")
 	archive := []byte("not really an archive")
-	asset := AssetName("1.2.0", runtime.GOOS, runtime.GOARCH)
+	asset := assetName("1.2.0", "linux", "386", "")
 	u.Client = &http.Client{Transport: suRoundTrip(func(r *http.Request) (*http.Response, error) {
 		body := archive
 		if strings.HasSuffix(r.URL.Path, "/checksums.txt") {
@@ -257,7 +256,7 @@ func TestStageExtractWriteError(t *testing.T) {
 		t.Fatal(err)
 	}
 	archive := buf.Bytes()
-	asset := AssetName("1.2.0", runtime.GOOS, runtime.GOARCH)
+	asset := assetName("1.2.0", "linux", "386", "")
 	u := newTestUpdater(t, "1.1.0")
 	u.Client = &http.Client{Transport: suRoundTrip(func(r *http.Request) (*http.Response, error) {
 		body := archive

@@ -66,7 +66,7 @@ type release struct {
 
 func serveRelease(t *testing.T, rel release) *httptest.Server {
 	t.Helper()
-	asset := AssetName(rel.version, runtime.GOOS, runtime.GOARCH)
+	asset := assetName(rel.version, "linux", "386", "")
 	sums := rel.sums
 	if sums == "" {
 		sums = sha([]byte("other")) + "  wb2api-panel-v" + rel.version + "-windows-amd64.zip\n" + sha(rel.archive) + "  " + asset + "\n"
@@ -90,11 +90,7 @@ func newTestUpdater(t *testing.T, version string) *Updater {
 	if runtime.GOOS == "windows" {
 		t.Skip("Windows 不支持一键更新")
 	}
-	u := newUpdater(t.TempDir(), version)
-	if u.unsupported != "" {
-		t.Skipf("当前平台不支持：%s", u.unsupported)
-	}
-	return u
+	return LaunchForPlatform(t.TempDir(), version, "linux", "386", "")
 }
 
 // waitPhase 等后台更新走到终态（restarting 或 failed）。
@@ -174,7 +170,7 @@ func TestStartFailures(t *testing.T) {
 	}{
 		{"没有这一版", func(t *testing.T) release { return release{version: "1.3.0", archive: good(t)} }, "CI 可能还在构建"},
 		{"校验值不符", func(t *testing.T) release {
-			return release{version: "1.2.0", archive: good(t), sums: sha([]byte("x")) + "  " + AssetName("1.2.0", runtime.GOOS, runtime.GOARCH) + "\n"}
+			return release{version: "1.2.0", archive: good(t), sums: sha([]byte("x")) + "  " + assetName("1.2.0", "linux", "386", "") + "\n"}
 		}, "sha256"},
 		{"校验文件里没有", func(t *testing.T) release { return release{version: "1.2.0", archive: good(t), sums: "\n"} }, "checksums.txt 里没有"},
 		{"包里没有程序", func(t *testing.T) release {
@@ -443,19 +439,23 @@ func TestReexecStripsBaseEnv(t *testing.T) {
 
 func TestUnsupportedReason(t *testing.T) {
 	for _, c := range []struct {
-		goos, goarch string
-		err          error
-		want         string
+		goos, goarch, goarm string
+		err                 error
+		want                string
 	}{
-		{"linux", "amd64", nil, ""},
-		{"darwin", "arm64", nil, ""},
-		{"windows", "amd64", nil, "Windows"},
-		{"linux", "386", nil, "linux/386"},
-		{"freebsd", "amd64", nil, "freebsd/amd64"},
-		{"linux", "arm64", errors.New("boom"), "boom"},
+		{"linux", "386", "", nil, ""},
+		{"linux", "arm", "6", nil, ""},
+		{"linux", "arm", "7", nil, ""},
+		{"windows", "amd64", "", nil, "Windows"},
+		{"linux", "amd64", "", nil, "linux/amd64"},
+		{"linux", "arm64", "", nil, "linux/arm64"},
+		{"linux", "arm", "5", nil, "linux/arm/v5"},
+		{"darwin", "arm64", "", nil, "darwin/arm64"},
+		{"freebsd", "amd64", "", nil, "freebsd/amd64"},
+		{"linux", "386", "", errors.New("boom"), "boom"},
 	} {
-		if got := unsupportedReason(c.goos, c.goarch, c.err); (c.want == "") != (got == "") || !strings.Contains(got, c.want) {
-			t.Errorf("unsupportedReason(%s, %s) = %q, want %q", c.goos, c.goarch, got, c.want)
+		if got := unsupportedReason(c.goos, c.goarch, c.goarm, c.err); (c.want == "") != (got == "") || !strings.Contains(got, c.want) {
+			t.Errorf("unsupportedReason(%s, %s, %s) = %q, want %q", c.goos, c.goarch, c.goarm, got, c.want)
 		}
 	}
 }
@@ -483,15 +483,26 @@ func TestAssetNameMatchesWorkflow(t *testing.T) {
 		t.Skipf("读不到工作流：%v", err)
 	}
 	for _, want := range []string{
-		`NAME="wb2api-panel-v${V}-${{ matrix.goos }}-${{ matrix.goarch }}.tar.gz"`,
+		`NAME="wb2api-panel-v${V}-${{ matrix.goos }}-${{ matrix.asset }}.tar.gz"`,
 		`tar czf "$NAME" wb2api `,
-		`sha256sum *.zip *.tar.gz > checksums.txt`,
+		`sha256sum *.tar.gz > checksums.txt`,
+		`asset: 386`,
+		`asset: armv6`,
+		`asset: armv7`,
 	} {
 		if !strings.Contains(string(wf), want) {
 			t.Errorf("go-binaries.yml 里找不到 %q；改了打包方式要同步改 AssetName / extractBinary", want)
 		}
 	}
-	if got := AssetName("1.2.0", "linux", "arm64"); got != "wb2api-panel-v1.2.0-linux-arm64.tar.gz" {
-		t.Fatalf("AssetName = %q", got)
+	for _, c := range []struct {
+		goarch, goarm, want string
+	}{
+		{"386", "", "wb2api-panel-v1.2.0-linux-386.tar.gz"},
+		{"arm", "6", "wb2api-panel-v1.2.0-linux-armv6.tar.gz"},
+		{"arm", "7", "wb2api-panel-v1.2.0-linux-armv7.tar.gz"},
+	} {
+		if got := assetName("1.2.0", "linux", c.goarch, c.goarm); got != c.want {
+			t.Errorf("assetName(%s, %s) = %q, want %q", c.goarch, c.goarm, got, c.want)
+		}
 	}
 }

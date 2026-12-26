@@ -28,6 +28,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
 	"strings"
 	"sync"
 	"time"
@@ -99,7 +100,11 @@ type Updater struct {
 	version     string // 正在跑的版本
 	dir         string // 数据目录里的 bin/（绝对路径）
 	baseExe     string // 自带程序
+	baseExeErr  error
 	baseVersion string
+	goos        string
+	goarch      string
+	goarm       string
 	override    bool   // 正在跑的是数据目录里的版本
 	unsupported string // 不支持一键更新的原因；空 = 支持
 
@@ -123,7 +128,14 @@ type Updater struct {
 // Launch 启动时调用（在读取账号、恢复状态之前）：数据目录里有比自己新、能用的版本就 exec 过去，
 // 不返回；否则返回 Updater。dataDir 是数据目录（state.json 所在目录）。
 func Launch(dataDir, version string) *Updater {
+	return LaunchForPlatform(dataDir, version, runtime.GOOS, runtime.GOARCH, currentGOARM())
+}
+
+// LaunchForPlatform 按指定平台创建更新器，供跨平台测试与嵌入场景使用。
+func LaunchForPlatform(dataDir, version, goos, goarch, goarm string) *Updater {
 	u := newUpdater(dataDir, version)
+	u.goos, u.goarch, u.goarm = goos, goarch, goarm
+	u.unsupported = unsupportedReason(goos, goarch, goarm, u.baseExeErr)
 	if u.unsupported == "" && !u.override {
 		u.launch()
 	}
@@ -150,24 +162,44 @@ func newUpdater(dataDir, version string) *Updater {
 		}
 	}
 	u.baseExe = exe
+	u.baseExeErr = err
 	if base := os.Getenv(envBaseExe); err == nil && base != "" && exe == u.binPath() {
 		u.override, u.baseExe, u.baseVersion = true, base, os.Getenv(envBaseVersion)
 	}
-	u.unsupported = unsupportedReason(runtime.GOOS, runtime.GOARCH, err)
 	return u
 }
 
+func currentGOARM() string {
+	if info, ok := debug.ReadBuildInfo(); ok {
+		for _, setting := range info.Settings {
+			if setting.Key == "GOARM" {
+				return setting.Value
+			}
+		}
+	}
+	return "7"
+}
+
 // unsupportedReason 这个平台为什么不能一键更新；空 = 可以。
-func unsupportedReason(goos, goarch string, exeErr error) string {
+func unsupportedReason(goos, goarch, goarm string, exeErr error) string {
 	switch {
 	case goos == "windows":
 		return "Windows 不支持原地重启，请手动升级"
-	case goos != "linux" && goos != "darwin", goarch != "amd64" && goarch != "arm64":
+	case goos != "linux":
 		return fmt.Sprintf("Release 里没有 %s/%s 的安装包，请手动升级", goos, goarch)
+	case goarch != "386" && !(goarch == "arm" && (goarm == "6" || goarm == "7")):
+		return fmt.Sprintf("Release 里没有 %s/%s 的安装包，请手动升级", goos, platformArch(goarch, goarm))
 	case exeErr != nil:
 		return fmt.Sprintf("找不到当前程序的路径（%v），请手动升级", exeErr)
 	}
 	return ""
+}
+
+func platformArch(goarch, goarm string) string {
+	if goarch == "arm" && goarm != "" {
+		return "arm/v" + goarm
+	}
+	return goarch
 }
 
 func (u *Updater) binPath() string { return filepath.Join(u.dir, binName) }

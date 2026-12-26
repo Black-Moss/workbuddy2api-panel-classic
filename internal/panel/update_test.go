@@ -145,7 +145,7 @@ func TestCheckUpdatePrerelease(t *testing.T) {
 	}
 
 	// 热切换通道：无需重拉远端日志即生效，且 POST /panel/api/update 按当前通道放行或拦截预发布版本。
-	upd := selfupdate.Launch(t.TempDir(), "1.2.0")
+	upd := selfupdate.LaunchForPlatform(t.TempDir(), "1.2.0", "linux", "386", "")
 	release := httptest.NewServer(http.NotFoundHandler())
 	defer release.Close()
 	upd.DownloadBase = release.URL + "/"
@@ -263,7 +263,7 @@ func TestSelfUpdateEndpoints(t *testing.T) {
 		t.Fatalf("update without updater status=%d", rr.Code)
 	}
 
-	upd := selfupdate.Launch(t.TempDir(), "1.1.0")
+	upd := selfupdate.LaunchForPlatform(t.TempDir(), "1.1.0", "linux", "386", "")
 	release := httptest.NewServer(http.NotFoundHandler()) // Release 里还没有安装包
 	defer release.Close()
 	upd.DownloadBase = release.URL + "/"

@@ -181,7 +181,7 @@ func parseItem(raw json.RawMessage, idx int) (Item, []string, error) {
 		return Item{}, nil, fmt.Errorf("公告[%d] id 非法（须非空、长度<=%d 且不含 @、空白、控制或格式字符），已跳过", idx, maxIDLen)
 	}
 	if it.Revision < 0 || int64(it.Revision) > MaxRevision {
-		return Item{}, nil, fmt.Errorf("公告[%d] (%s) revision %d 非法（须在 0..%d 之间，0 表示默认 1），已跳过", idx, it.ID, it.Revision, MaxRevision)
+		return Item{}, nil, fmt.Errorf("公告[%d] (%s) revision %d 非法（须在 0..%d 之间，0 表示默认 1），已跳过", idx, it.ID, it.Revision, int64(MaxRevision))
 	}
 	if it.Revision == 0 {
 		it.Revision = 1

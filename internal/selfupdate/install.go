@@ -23,7 +23,6 @@ import (
 	"os"
 	"os/exec"
 	"path"
-	"runtime"
 	"strings"
 	"time"
 
@@ -40,7 +39,18 @@ const (
 
 // AssetName Release 里某个平台的安装包文件名（和 go-binaries 工作流的打包命名一致）。
 func AssetName(version, goos, goarch string) string {
-	return fmt.Sprintf("wb2api-panel-v%s-%s-%s.tar.gz", version, goos, goarch)
+	return assetName(version, goos, goarch, currentGOARM())
+}
+
+func assetName(version, goos, goarch, goarm string) string {
+	arch := goarch
+	if goos == "linux" && goarch == "arm" {
+		if goarm == "" {
+			goarm = "7"
+		}
+		arch = "armv" + goarm
+	}
+	return fmt.Sprintf("wb2api-panel-v%s-%s-%s.tar.gz", version, goos, arch)
 }
 
 // Start 后台更新到 version：下载、校验、试运行都通过后调 Restart。进度看 Status。
@@ -83,7 +93,7 @@ var archiveSeek = (*os.File).Seek
 
 // stage 把 version 装进数据目录并写好 current.json。
 func (u *Updater) stage(ctx context.Context, version string) error {
-	asset := AssetName(version, runtime.GOOS, runtime.GOARCH)
+	asset := assetName(version, u.goos, u.goarch, u.goarm)
 	base := u.DownloadBase
 	if base == "" {
 		base = DefaultDownloadBase

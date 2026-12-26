@@ -21,14 +21,15 @@ RUN mkdir -p /out \
  && cp login.sh signin.sh credit.sh /out/ \
  && sed -i 's/\r$//' /out/login.sh /out/signin.sh /out/credit.sh \
  && chmod 755 /out/login.sh /out/signin.sh /out/credit.sh
-# TARGETOS / TARGETARCH 放在公共拷贝之后，让多架构共享前面的依赖与源码缓存层
+# TARGETOS / TARGETARCH / TARGETVARIANT 放在公共拷贝之后，让多架构共享前面的依赖与源码缓存层
 ARG TARGETOS
 ARG TARGETARCH
+ARG TARGETVARIANT
 # 一次编译全部二进制（工具进镜像，容器内可直接跑脚本）。全部纯 Go 原生交叉编译、-trimpath -s -w。
-RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o /out/wb2api ./cmd/server \
- && CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o /out/signin_bin ./cmd/signin \
- && CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o /out/login ./cmd/login \
- && CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o /out/credit ./cmd/credit
+RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} GOARM=${TARGETVARIANT#v} go build -trimpath -ldflags="-s -w" -o /out/wb2api ./cmd/server \
+ && CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} GOARM=${TARGETVARIANT#v} go build -trimpath -ldflags="-s -w" -o /out/signin_bin ./cmd/signin \
+ && CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} GOARM=${TARGETVARIANT#v} go build -trimpath -ldflags="-s -w" -o /out/login ./cmd/login \
+ && CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} GOARM=${TARGETVARIANT#v} go build -trimpath -ldflags="-s -w" -o /out/credit ./cmd/credit
 
 FROM alpine:3.20
 # python3：login.sh 的 JSON 解析 / 落盘；bash：shell 脚本体。
