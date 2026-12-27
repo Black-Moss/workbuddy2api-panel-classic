@@ -236,10 +236,10 @@ jobs:
 
   # 仅 push main：把经典版三架构包覆盖到固定的「最新构建」Release，与 Docker 的 latest 镜像同步。
   # 文件名去掉版本号（wb2api-panel-linux-386.tar.gz），releases/download/latest/<文件名> 链接长期不变。
-  # 「Latest」标记留给正式版本的 Release，这里不抢。
+  # GitHub 的「Latest」标记留给不带上游预发布后缀的正式版 Release；Classic 预发布版仍覆盖这里供安装脚本下载。
   rolling:
     needs: [release, test]
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && !contains(needs.test.outputs.version, '-') }}
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && (!contains(needs.test.outputs.version, '-') || contains(needs.test.outputs.version, '-classic.')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
