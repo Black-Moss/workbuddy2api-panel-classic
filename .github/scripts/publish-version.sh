@@ -6,7 +6,12 @@
 # 输入为构建任务生成的 dist/ 和 notes.md。由 main 发布队列调用。
 set -euo pipefail
 tag="v$1"
-flags=(--target "$GITHUB_SHA" --title "$tag" --notes-file notes.md --prerelease="$2" --latest="$3")
+flags=(--target "$GITHUB_SHA" --title "$tag" --notes-file notes.md --prerelease="$2")
+if [[ "$2" == false && "$3" == true ]]; then
+  flags+=(--latest=true)
+else
+  flags+=(--latest=false)
+fi
 owner=${GITHUB_REPOSITORY%/*}
 repo=${GITHUB_REPOSITORY#*/}
 # GraphQL 可查到上传中断后尚未打标签的草稿。null 表示不存在，查询失败则中止。
